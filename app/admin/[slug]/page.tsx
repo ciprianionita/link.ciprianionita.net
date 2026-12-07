@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { shortUrlFor } from "@/lib/admin-ops";
 import { requireAdmin } from "@/lib/auth-guard";
@@ -61,6 +62,7 @@ function TopTable({ title, rows }: { title: string; rows: [string, number][] }) 
 
 async function Detail({ params }: { params: Promise<{ slug: string }> }) {
   await requireAdmin();
+  await connection(); // request-time: stats use the current date
   const { slug } = await params;
   const redis = getRedis();
   const url = await getLinkUrl(redis, slug);
