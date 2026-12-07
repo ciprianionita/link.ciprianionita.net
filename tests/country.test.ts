@@ -1,16 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { countryFlag, countryName } from "@/lib/country";
+import { countryFlagCode, countryName } from "@/lib/country";
 
-describe("countryFlag", () => {
-  it("transformă codul ISO în emoji steag", () => {
-    expect(countryFlag("RO")).toBe("🇷🇴");
-    expect(countryFlag("us")).toBe("🇺🇸");
+describe("countryFlagCode", () => {
+  it("returnează codul flag-icons (lowercase) pentru țări cunoscute", () => {
+    expect(countryFlagCode("RO")).toBe("ro");
+    expect(countryFlagCode("us")).toBe("us");
+    expect(countryFlagCode(" gb ")).toBe("gb");
   });
-  it("folosește globul pentru cod necunoscut sau invalid", () => {
-    expect(countryFlag("XX")).toBe("🌐");
-    expect(countryFlag("")).toBe("🌐");
-    expect(countryFlag("ROU")).toBe("🌐");
-    expect(countryFlag("1A")).toBe("🌐");
+  it("folosește „xx” pentru cod necunoscut, invalid sau fără steag", () => {
+    expect(countryFlagCode("XX")).toBe("xx");
+    expect(countryFlagCode("")).toBe("xx");
+    expect(countryFlagCode("ROU")).toBe("xx");
+    expect(countryFlagCode("1A")).toBe("xx");
+    expect(countryFlagCode("QZ")).toBe("xx"); // format valid, dar fără steag
+    expect(countryFlagCode("gb-eng")).toBe("xx"); // doar coduri ISO de 2 litere
   });
 });
 

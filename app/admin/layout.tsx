@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import "flag-icons/css/flag-icons.min.css";
 import { requireAdmin } from "@/lib/auth-guard";
 import { signOutAction } from "./actions";
 
