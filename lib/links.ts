@@ -1,5 +1,6 @@
 import type { RedisClient } from "@/lib/redis";
 import { generateSlug, validateSlug } from "@/lib/slug";
+import { top } from "@/lib/stats";
 import { validateTargetUrl } from "@/lib/url";
 
 export interface Link {
@@ -9,6 +10,13 @@ export interface Link {
   updatedAt: string;
   clicks: number;
 }
+
+/** Row in the admin list: a link plus its top countries ([code, clicks], desc). */
+export interface LinkListItem extends Link {
+  countries: [string, number][];
+}
+
+const LIST_TOP_COUNTRIES = 3;
 
 export type CreateResult = { ok: true; link: Link } | { ok: false; error: string };
 export type UpdateResult = { ok: true } | { ok: false; error: string };
@@ -54,12 +62,16 @@ export async function getLinkUrl(r: RedisClient, slug: string): Promise<string |
 export async function listLinks(
   r: RedisClient,
   { offset, limit }: { offset: number; limit: number },
-): Promise<Link[]> {
+): Promise<LinkListItem[]> {
   const members = await r.zrange(LINKS_INDEX, offset, offset + limit - 1, { rev: true });
   const links = await Promise.all(
     members.map(async (m) => {
       const slug = String(m); // numeric slugs may be deserialized as numbers
-      const [h, clicks] = await Promise.all([r.hgetall(linkKey(slug)), r.get(`clicks:${slug}`)]);
+      const [h, clicks, countries] = await Promise.all([
+        r.hgetall(linkKey(slug)),
+        r.get(`clicks:${slug}`),
+        r.hgetall(`stats:${slug}:country`),
+      ]);
       if (!h) return null;
       return {
         slug,
@@ -67,10 +79,11 @@ export async function listLinks(
         createdAt: String(h.createdAt),
         updatedAt: String(h.updatedAt),
         clicks: Number(clicks ?? 0),
+        countries: top(countries, LIST_TOP_COUNTRIES),
       };
     }),
   );
-  return links.filter((l): l is Link => l !== null);
+  return links.filter((l): l is LinkListItem => l !== null);
 }
 
 export async function updateLinkUrl(

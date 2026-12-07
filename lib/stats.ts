@@ -39,11 +39,12 @@ export async function recordClick(r: RedisClient, slug: string, click: ClickInpu
   ]);
 }
 
-function top(hash: Record<string, unknown> | null): [string, number][] {
+/** Hash of name → count, sorted by count desc (ties by name), first `n`. */
+export function top(hash: Record<string, unknown> | null, n = TOP_N): [string, number][] {
   return Object.entries(hash ?? {})
     .map(([k, v]): [string, number] => [k, Number(v)])
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, TOP_N);
+    .slice(0, n);
 }
 
 export async function getStats(

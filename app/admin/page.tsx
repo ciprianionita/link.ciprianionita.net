@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth-guard";
 import { listLinks } from "@/lib/links";
 import { getRedis } from "@/lib/redis";
 import { CopyButton } from "./copy-button";
+import { CountryFlag } from "./country-flag";
 import { DeleteButton } from "./delete-button";
 import { LinkForm } from "./link-form";
 import { shortUrlFor } from "@/lib/admin-ops";
@@ -41,6 +42,7 @@ async function LinksTable({ searchParams }: { searchParams: Promise<{ page?: str
               <th scope="col" className="py-2 pr-3">Slug</th>
               <th scope="col" className="py-2 pr-3">URL țintă</th>
               <th scope="col" className="py-2 pr-3 text-right">Click-uri</th>
+              <th scope="col" className="py-2 pr-3">Țări</th>
               <th scope="col" className="py-2 pr-3">Creat</th>
               <th scope="col" className="py-2"><span className="sr-only">Acțiuni</span></th>
             </tr>
@@ -53,6 +55,20 @@ async function LinksTable({ searchParams }: { searchParams: Promise<{ page?: str
                 </td>
                 <td className="max-w-[16rem] truncate py-2 pr-3" title={l.url}>{l.url}</td>
                 <td className="py-2 pr-3 text-right tabular-nums">{l.clicks}</td>
+                <td className="py-2 pr-3">
+                  {l.countries.length === 0 ? (
+                    <span className="text-black/40 dark:text-white/40">—</span>
+                  ) : (
+                    <ul className="flex items-center gap-2 whitespace-nowrap">
+                      {l.countries.map(([code, n]) => (
+                        <li key={code} className="flex items-center gap-1">
+                          <CountryFlag code={code} />
+                          <span className="text-xs tabular-nums text-black/60 dark:text-white/60">{n}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </td>
                 <td className="whitespace-nowrap py-2 pr-3">{dateFmt.format(new Date(l.createdAt))}</td>
                 <td className="py-2">
                   <div className="flex items-center justify-end gap-2">

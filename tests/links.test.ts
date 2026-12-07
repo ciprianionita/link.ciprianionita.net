@@ -57,6 +57,16 @@ describe("listLinks", () => {
     const page = await listLinks(r, { offset: 1, limit: 1 });
     expect(page.map((l) => l.slug)).toEqual(["b2"]);
   });
+  it("include top 3 țări (desc) per link", async () => {
+    await createLink(r, { slug: "geo", url: "https://a.com" });
+    await createLink(r, { slug: "none", url: "https://a.com" });
+    for (const [code, n] of [["RO", 5], ["DE", 2], ["US", 7], ["FR", 1]] as const)
+      await r.hincrby("stats:geo:country", code, n);
+
+    const all = await listLinks(r, { offset: 0, limit: 10 });
+    expect(all.find((l) => l.slug === "geo")?.countries).toEqual([["US", 7], ["RO", 5], ["DE", 2]]);
+    expect(all.find((l) => l.slug === "none")?.countries).toEqual([]);
+  });
   it("suportă slug-uri numerice", async () => {
     await createLink(r, { slug: "2026", url: "https://a.com" });
     expect((await listLinks(r, { offset: 0, limit: 5 })).map((l) => l.slug)).toEqual(["2026"]);

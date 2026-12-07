@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { shortUrlFor } from "@/lib/admin-ops";
 import { requireAdmin } from "@/lib/auth-guard";
+import { countryName } from "@/lib/country";
 import { getLinkUrl } from "@/lib/links";
 import { getRedis } from "@/lib/redis";
 import { getStats } from "@/lib/stats";
 import { CopyButton } from "../copy-button";
+import { CountryFlag } from "../country-flag";
 import { DeleteButton } from "../delete-button";
 import { EditForm } from "../edit-form";
 
@@ -38,7 +40,15 @@ function DayChart({ data }: { data: { date: string; count: number }[] }) {
   );
 }
 
-function TopTable({ title, rows }: { title: string; rows: [string, number][] }) {
+function TopTable({
+  title,
+  rows,
+  renderKey = (k) => k,
+}: {
+  title: string;
+  rows: [string, number][];
+  renderKey?: (key: string) => ReactNode;
+}) {
   return (
     <div>
       <h3 className="mb-2 text-sm font-semibold">{title}</h3>
@@ -49,7 +59,7 @@ function TopTable({ title, rows }: { title: string; rows: [string, number][] }) 
           <tbody className="divide-y divide-black/10 dark:divide-white/10">
             {rows.map(([k, n]) => (
               <tr key={k}>
-                <td className="py-1.5 pr-3 break-all">{k}</td>
+                <td className="py-1.5 pr-3 break-all">{renderKey(k)}</td>
                 <td className="py-1.5 text-right tabular-nums">{n}</td>
               </tr>
             ))}
@@ -92,7 +102,16 @@ async function Detail({ params }: { params: Promise<{ slug: string }> }) {
         </p>
         <DayChart data={stats.byDay} />
         <div className="grid gap-6 sm:grid-cols-2">
-          <TopTable title="Top țări" rows={stats.countries} />
+          <TopTable
+            title="Top țări"
+            rows={stats.countries}
+            renderKey={(code) => (
+              <span className="flex items-center gap-2">
+                <CountryFlag code={code} />
+                {countryName(code)}
+              </span>
+            )}
+          />
           <TopTable title="Top surse (referrer)" rows={stats.referrers} />
         </div>
       </section>
